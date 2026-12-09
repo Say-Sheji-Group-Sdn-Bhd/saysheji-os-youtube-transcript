@@ -1,82 +1,95 @@
-# YouTube Transcript Ingestion
+# YouTube 逐字稿 · YouTube Transcripts
+**把一个 YouTube 频道里你关心的影片，一次过抓成干净好读的 markdown 逐字稿，不用一部部看。**
+**Pull the videos you care about from any YouTube channel into clean, readable markdown transcripts, without watching them one by one.**
 
-A Claude Code skill that batch-grabs transcripts from any YouTube channel and saves them as clean, readable markdown files -- so you can research a creator's body of work, build a corpus, or filter content overload without watching every video.
+> Saysheji OS · saysheji-os-youtube-transcript
 
-## Install
+## 中文
+
+### 它帮你做什么
+- 想知道某个创作者对一个主题讲过什么，不用花几十个小时看影片，直接读文字。
+- 按标题关键字和日期范围筛选，抓之前先给你看名单，你确认了才开始。
+- 每部影片存成一个 `日期-标题.md` 文件，开头有标题、日期、网址、频道，丢进 Obsidian 或交给别的 AI 都可以。
+- 可选：指给它你现有的笔记文件夹，它会写一份摘要，告诉你哪些影片是真的新东西、哪些你早就知道。
+- YouTube 挡你的时候，它有两种办法：放慢速度，或借用你浏览器里已登入的 YouTube。
+
+### 适合谁 / 不适合谁
+适合：要研究一个频道、整理学习资料、或被太多影片淹没想先筛一轮的人。
+不适合：要下载影片本身的人（它只拿文字和资料，不下载影片）；没有字幕的影片或会员专属影片，它拿不到内容，只会留一个标明「拿不到」的文件。
+
+### 装之前要有
+- Claude Code。
+- `yt-dlp`：用来读影片资料。Mac 上可以 `brew install yt-dlp`。
+- `markitdown`（加 YouTube 扩充）：`pip install 'markitdown[youtube-transcription]'`，引号要保留。少量抓取时可以不装，它会自动改用 `yt-dlp`。
+- 它开始前会先检查，缺什么会告诉你怎么装。
+
+### 怎么装
+最简单：打开 Boss PA 训练网站 bosspa.saysheji.my 的「安装」页，复制那段 prompt 贴进 Claude Code。
+
+想自己打指令：
 
 ```bash
 npx skills add Say-Sheji-Group-Sdn-Bhd/saysheji-os-youtube-transcript
 ```
 
-That's it. Update later with:
+### 装好之后怎么开始
+在新的 Claude Code 对话里说：**"grab YouTube transcripts"**。
+
+它会一步一步问你：哪个频道、什么关键字和日期范围、存到哪个文件夹、要不要跟你的笔记比较、用哪种方式应付 YouTube 的限制。每一步你确认了才往下走。
+
+### 它不会做的事
+- 不下载影片，只读影片资料和字幕。
+- 你没确认影片名单之前，不会开始抓。
+- 已经存在的文件不会覆盖，直接跳过。
+- 抓不到的影片不会假装有内容，会留一个标明 `transcript_available: false` 的文件，告诉你怎么重抓。
+- 用浏览器登入资料时，只在你选了这个方式、说了是哪个浏览器之后才用。
+
+### 更新
+跟其他 Boss PA skill 一起，用 boss-pa-update 更新。
+
+## English
+
+### What it does for you
+- Find out what a creator has said on a topic by reading, instead of spending dozens of hours watching.
+- Filter by title keywords and a date range; it shows you the list before fetching anything and waits for your yes.
+- Each video lands as one `date-title.md` file with title, date, URL and channel at the top, ready for Obsidian or another AI tool.
+- Optional: point it at your existing notes folder and it writes a summary of which videos are genuinely new to you and which you already cover.
+- When YouTube blocks you, it has two ways through: slow down, or use the YouTube login already in your browser.
+
+### Who it is for
+For: anyone researching a channel, building study material, or drowning in videos and wanting a first sort.
+Not for: anyone who wants the videos themselves (it fetches text and metadata only, no video download). Videos with no captions, or members only videos, cannot be read; it leaves a file marked as unavailable instead.
+
+### Before you install
+- Claude Code.
+- `yt-dlp`, for video metadata. On a Mac: `brew install yt-dlp`.
+- `markitdown` with its YouTube extra: `pip install 'markitdown[youtube-transcription]'`, keep the quotes. For small pulls you can skip it; the skill falls back to `yt-dlp`.
+- It runs a check before starting and tells you exactly what is missing.
+
+### Install
+Simplest: open the Install page on the Boss PA training site bosspa.saysheji.my, copy the prompt and paste it into Claude Code.
+
+Or run it yourself:
 
 ```bash
-npx skills update saysheji-os-youtube-transcript
+npx skills add Say-Sheji-Group-Sdn-Bhd/saysheji-os-youtube-transcript
 ```
 
-> Manual install (Claude Code only): copy `SKILL.md` into `~/.claude/skills/saysheji-os-youtube-transcript/`.
+### Start using it
+In a new Claude Code session, say: **"grab YouTube transcripts"**.
 
-## Requirements
+It walks you through it one question at a time: which channel, which keywords and dates, which folder, whether to compare against your notes, and how to handle YouTube's limits. Each step waits for your confirmation.
 
-Two command-line tools:
+### What it never does
+- It never downloads the videos, only metadata and captions.
+- It never starts fetching before you confirm the video list.
+- It never overwrites a file that already exists; it skips it.
+- It never pretends a transcript exists. A failed video gets a file marked `transcript_available: false` with a note on how to retry.
+- It only uses your browser login if you choose that option and name the browser.
 
-```bash
-brew install yt-dlp                              # video metadata (no download)
-pip install 'markitdown[youtube-transcription]'  # transcript extraction (keep the quotes)
-```
+### Updates
+Update it together with your other Boss PA skills, using boss-pa-update.
 
-> Note: a bare `pip install markitdown` will *not* fetch YouTube transcripts -- the `[youtube-transcription]` extra is required.
-
-The skill runs a pre-flight check and tells you exactly what to install if anything is missing.
-
-## How to use
-
-In any Claude Code session, just say:
-
-> grab YouTube transcripts
-
-The skill then walks you through five steps:
-
-1. **Channel** -- paste a channel URL or `@handle`
-2. **Filter** -- keywords to match in titles + a date range
-3. **Output folder** -- where the `.md` files land
-4. **Context folder** *(optional)* -- point it at your existing notes, and it surfaces only what's genuinely new to you
-5. **Rate-limit strategy** -- pacing (a safe delay) or browser cookies (fast, and the only thing that works if you're already blocked)
-
-It confirms the matched video list with you before fetching anything, then saves one markdown file per video with clean YAML frontmatter (title, date, URL, source).
-
-## What you get
-
-One markdown file per video, named `YYYY-MM-DD-slug.md`, with clean frontmatter and the full transcript as readable prose:
-
-```yaml
 ---
-title: "The video's title"
-date: 2026-02-04
-url: "https://www.youtube.com/watch?v=..."
-source: "ChannelName"
-type: video-transcript
-transcript_available: true
----
-```
-
-Drop the folder into Obsidian, grep it, or feed it to another AI tool -- it's just text.
-
-## When YouTube blocks you
-
-YouTube throttles anonymous transcript requests after ~15-20 from one IP. You'll see `HTTP 429` and "Sign in to confirm you're not a bot." The block is sticky -- hours, sometimes a day or more.
-
-The skill handles this two ways:
-
-- **Pacing** -- a 5-second delay between requests. Fine for small batches, no setup.
-- **Cookies** -- it reads your logged-in browser session via `yt-dlp --cookies-from-browser`, which bypasses the limit entirely. No extension, no manual export; just tell it which browser you're signed into YouTube on.
-
-If you're *already* blocked, only the cookie path works -- waiting and pacing won't help once the block is active.
-
-## Why it exists
-
-Learning from a fast-moving channel usually means drowning in hours of video. This pulls the text, filters to the topics you care about, and -- if you give it your notes -- tells you which videos are actually new signal versus stuff you already know.
-
-## License
-
-MIT -- see [LICENSE](LICENSE). Use it, fork it, share it.
+MIT License. Derived from an MIT-licensed original; see LICENSE. © 2026 Say Sheji Group Sdn Bhd for the changes.
+Saysheji · 说清楚，做到底。
